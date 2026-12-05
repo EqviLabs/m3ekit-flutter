@@ -50,10 +50,23 @@ class M3ELinearWavyProgressIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: math.max(thickness, trackThickness) + 2 * _WavyTokens.linearAmplitude + 2,
+        height: math.max(thickness, trackThickness) +
+            2 * _WavyTokens.linearAmplitude +
+            2,
         child: _WavyProgress(
-          config: _WavyConfig(false, progress, color, trackColor, amplitude, wavelength, waveSpeed, thickness,
-              trackThickness, gapSize, showStopIndicator, flat),
+          config: _WavyConfig(
+              false,
+              progress,
+              color,
+              trackColor,
+              amplitude,
+              wavelength,
+              waveSpeed,
+              thickness,
+              trackThickness,
+              gapSize,
+              showStopIndicator,
+              flat),
         ),
       );
 }
@@ -91,8 +104,19 @@ class M3ECircularWavyProgressIndicator extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
         dimension: size,
         child: _WavyProgress(
-          config: _WavyConfig(true, progress, color, trackColor, amplitude, wavelength, waveSpeed, thickness,
-              trackThickness, gapSize, false, flat),
+          config: _WavyConfig(
+              true,
+              progress,
+              color,
+              trackColor,
+              amplitude,
+              wavelength,
+              waveSpeed,
+              thickness,
+              trackThickness,
+              gapSize,
+              false,
+              flat),
         ),
       );
 }
@@ -110,8 +134,19 @@ abstract final class _WavyTokens {
 
 @immutable
 class _WavyConfig {
-  const _WavyConfig(this.circular, this.progress, this.color, this.trackColor, this.amplitude, this.wavelength,
-      this.waveSpeed, this.thickness, this.trackThickness, this.gapSize, this.showStopIndicator, this.flat);
+  const _WavyConfig(
+      this.circular,
+      this.progress,
+      this.color,
+      this.trackColor,
+      this.amplitude,
+      this.wavelength,
+      this.waveSpeed,
+      this.thickness,
+      this.trackThickness,
+      this.gapSize,
+      this.showStopIndicator,
+      this.flat);
 
   final bool circular;
   final double? progress;
@@ -140,7 +175,8 @@ class _WavyProgress extends StatefulWidget {
 
 /// Drives the painter with a raw [Ticker] that runs only while something moves: an indeterminate
 /// indicator, a travelling wave, or a progress/amplitude transition. A static bar costs nothing.
-class _WavyProgressState extends State<_WavyProgress> with SingleTickerProviderStateMixin {
+class _WavyProgressState extends State<_WavyProgress>
+    with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_onTick);
   final ValueNotifier<double> _time = ValueNotifier(0); // seconds since start
   double _elapsedBeforeStart = 0;
@@ -194,19 +230,25 @@ class _WavyProgressState extends State<_WavyProgress> with SingleTickerProviderS
   }
 
   double currentProgress(double t) {
-    final f = ((t - _progressStart) / _WavyTokens.progressDuration).clamp(0.0, 1.0);
+    final f =
+        ((t - _progressStart) / _WavyTokens.progressDuration).clamp(0.0, 1.0);
     return _progressFrom + (_progressTo - _progressFrom) * f;
   }
 
   double currentAmplitude(double t) {
     final f = ((t - _ampStart) / _WavyTokens.amplitudeDuration).clamp(0.0, 1.0);
-    final eased = _ampTo > _ampFrom ? Curves.easeInOutCubicEmphasized.transform(f) : Curves.easeInCubic.transform(f);
+    final eased = _ampTo > _ampFrom
+        ? Curves.easeInOutCubicEmphasized.transform(f)
+        : Curves.easeInCubic.transform(f);
     return _ampFrom + (_ampTo - _ampFrom) * eased;
   }
 
   bool _isMoving(double t) {
     if (!c.determinate) return true;
-    if (t - _progressStart < _WavyTokens.progressDuration || t - _ampStart < _WavyTokens.amplitudeDuration) return true;
+    if (t - _progressStart < _WavyTokens.progressDuration ||
+        t - _ampStart < _WavyTokens.amplitudeDuration) {
+      return true;
+    }
     return !_reduceMotion && c.waveSpeed != 0 && currentAmplitude(t) > 0;
   }
 
@@ -238,12 +280,14 @@ class _WavyProgressState extends State<_WavyProgress> with SingleTickerProviderS
     final reduceMotion = _reduceMotion;
     return Semantics(
       label: 'Progress',
-      value: c.progress == null ? 'In progress' : '${(c.progress!.clamp(0, 1) * 100).round()}%',
+      value: c.progress == null
+          ? 'In progress'
+          : '${(c.progress!.clamp(0, 1) * 100).round()}%',
       child: RepaintBoundary(
         child: CustomPaint(
           size: Size.infinite,
-          painter: _WavyPainter(this, _time, c, c.color ?? scheme.primary, c.trackColor ?? scheme.secondaryContainer,
-              reduceMotion),
+          painter: _WavyPainter(this, _time, c, c.color ?? scheme.primary,
+              c.trackColor ?? scheme.secondaryContainer, reduceMotion),
         ),
       ),
     );
@@ -251,7 +295,9 @@ class _WavyProgressState extends State<_WavyProgress> with SingleTickerProviderS
 }
 
 class _WavyPainter extends CustomPainter {
-  _WavyPainter(this.state, this.time, this.c, this.color, this.track, this.reduceMotion) : super(repaint: time);
+  _WavyPainter(
+      this.state, this.time, this.c, this.color, this.track, this.reduceMotion)
+      : super(repaint: time);
 
   final _WavyProgressState state;
   final ValueNotifier<double> time;
@@ -272,19 +318,27 @@ class _WavyPainter extends CustomPainter {
     c.circular ? _circular(canvas, size, t) : _linear(canvas, size, t);
   }
 
-  void _line(Canvas canvas, double x0, double x1, double y, Color color, double w) {
+  void _line(
+      Canvas canvas, double x0, double x1, double y, Color color, double w) {
     if (x1 - x0 <= 0.0001) return;
-    canvas.drawLine(Offset(x0, y), Offset(x1, y), _stroke
-      ..color = color
-      ..strokeWidth = w);
+    canvas.drawLine(
+        Offset(x0, y),
+        Offset(x1, y),
+        _stroke
+          ..color = color
+          ..strokeWidth = w);
   }
 
   void _linear(Canvas canvas, Size size, double t) {
     final stroke = c.thickness;
     final wavelength = c.wavelength ??
-        (c.determinate ? _WavyTokens.linearDeterminateWavelength : _WavyTokens.linearIndeterminateWavelength);
+        (c.determinate
+            ? _WavyTokens.linearDeterminateWavelength
+            : _WavyTokens.linearIndeterminateWavelength);
     final speed = c.waveSpeed ?? wavelength;
-    final amp = state.currentAmplitude(t) * math.min(_WavyTokens.linearAmplitude, math.max(0, size.height / 2 - stroke / 2));
+    final amp = state.currentAmplitude(t) *
+        math.min(_WavyTokens.linearAmplitude,
+            math.max(0, size.height / 2 - stroke / 2));
     final phase = reduceMotion ? 0.0 : (t * speed) % wavelength;
     final midY = size.height / 2;
     final inset = stroke / 2;
@@ -302,24 +356,40 @@ class _WavyPainter extends CustomPainter {
           ..lineTo(x1, midY);
       } else {
         var px = x0;
-        _path.moveTo(px, midY + amp * math.sin(2 * math.pi * (px - inset - phase) / wavelength));
+        _path.moveTo(
+            px,
+            midY +
+                amp *
+                    math.sin(2 * math.pi * (px - inset - phase) / wavelength));
         while (px < x1) {
-          px = math.min(px + 2, x1); // 2 px steps: smooth at these amplitudes, half the points of 1 px
-          _path.lineTo(px, midY + amp * math.sin(2 * math.pi * (px - inset - phase) / wavelength));
+          px = math.min(px + 2,
+              x1); // 2 px steps: smooth at these amplitudes, half the points of 1 px
+          _path.lineTo(
+              px,
+              midY +
+                  amp *
+                      math.sin(
+                          2 * math.pi * (px - inset - phase) / wavelength));
         }
       }
-      canvas.drawPath(_path, _stroke
-        ..color = color
-        ..strokeWidth = stroke);
+      canvas.drawPath(
+          _path,
+          _stroke
+            ..color = color
+            ..strokeWidth = stroke);
     }
 
     if (c.determinate) {
       final p = state.currentProgress(t);
-      if (p < 1 - gap) _line(canvas, x(p > 0 ? p + gap : 0), x(1), midY, track, c.trackThickness);
+      if (p < 1 - gap) {
+        _line(canvas, x(p > 0 ? p + gap : 0), x(1), midY, track,
+            c.trackThickness);
+      }
       wave(0, p);
       if (c.showStopIndicator) {
         final s = math.min(_WavyTokens.stopSize, c.trackThickness);
-        canvas.drawCircle(Offset(size.width - inset, midY), s / 2, Paint()..color = color);
+        canvas.drawCircle(
+            Offset(size.width - inset, midY), s / 2, Paint()..color = color);
       }
       return;
     }
@@ -327,12 +397,24 @@ class _WavyPainter extends CustomPainter {
     final ms = (t * 1000) % 1750;
     double kf(double delay, double dur) =>
         Curves.easeInCubic.transform(((ms - delay) / dur).clamp(0.0, 1.0));
-    final h1 = kf(0, 1000), t1 = kf(250, 1000), h2 = kf(650, 850), t2 = kf(900, 850);
-    if (h1 < 1 - gap) _line(canvas, x(h1 > 0 ? h1 + gap : 0), x(1), midY, track, c.trackThickness);
+    final h1 = kf(0, 1000),
+        t1 = kf(250, 1000),
+        h2 = kf(650, 850),
+        t2 = kf(900, 850);
+    if (h1 < 1 - gap) {
+      _line(canvas, x(h1 > 0 ? h1 + gap : 0), x(1), midY, track,
+          c.trackThickness);
+    }
     if (h1 - t1 > 0) wave(t1, h1);
-    if (t1 > gap) _line(canvas, x(h2 > 0 ? h2 + gap : 0), x(t1 < 1 ? t1 - gap : 1), midY, track, c.trackThickness);
+    if (t1 > gap) {
+      _line(canvas, x(h2 > 0 ? h2 + gap : 0), x(t1 < 1 ? t1 - gap : 1), midY,
+          track, c.trackThickness);
+    }
     if (h2 - t2 > 0) wave(t2, h2);
-    if (t2 > gap) _line(canvas, x(0), x(t2 < 1 ? t2 - gap : 1), midY, track, c.trackThickness);
+    if (t2 > gap) {
+      _line(canvas, x(0), x(t2 < 1 ? t2 - gap : 1), midY, track,
+          c.trackThickness);
+    }
   }
 
   void _circular(Canvas canvas, Size size, double t) {
@@ -347,7 +429,8 @@ class _WavyPainter extends CustomPainter {
     final baseWavelength = c.wavelength ?? _WavyTokens.circularWavelength;
     final waves = math.max(1, (circumference / baseWavelength).roundToDouble());
     final speed = c.waveSpeed ?? baseWavelength;
-    final phaseRad = reduceMotion ? 0.0 : (t * speed / circumference) * 2 * math.pi;
+    final phaseRad =
+        reduceMotion ? 0.0 : (t * speed / circumference) * 2 * math.pi;
 
     double startDeg, sweep;
     if (c.determinate) {
@@ -356,10 +439,15 @@ class _WavyPainter extends CustomPainter {
     } else {
       final ms = (t * 1000) % 6000;
       final step = (ms / 1500).floorToDouble();
-      startDeg = 1080 * ms / 6000 + step * 90 + math.min((ms - step * 1500) / 300, 1) * 90 + 90;
+      startDeg = 1080 * ms / 6000 +
+          step * 90 +
+          math.min((ms - step * 1500) / 300, 1) * 90 +
+          90;
       sweep = ms < 3000
           ? 0.1 + (0.87 - 0.1) * (ms / 3000)
-          : 0.87 + (0.1 - 0.87) * Curves.easeInOutCubicEmphasized.transform((ms - 3000) / 3000);
+          : 0.87 +
+              (0.1 - 0.87) *
+                  Curves.easeInOutCubicEmphasized.transform((ms - 3000) / 3000);
     }
     final gapDeg = (c.gapSize + stroke) / circumference * 360;
     final sweepDeg = sweep * 360;
@@ -367,16 +455,22 @@ class _WavyPainter extends CustomPainter {
     final trackSweep = 360 - sweepDeg - math.min(sweepDeg, gapDeg) * 2;
     final rect = Rect.fromCircle(center: center, radius: radius);
     if (trackSweep > 0) {
-      canvas.drawArc(rect, trackStart * math.pi / 180, trackSweep * math.pi / 180, false, _stroke
-        ..color = track
-        ..strokeWidth = c.trackThickness);
+      canvas.drawArc(
+          rect,
+          trackStart * math.pi / 180,
+          trackSweep * math.pi / 180,
+          false,
+          _stroke
+            ..color = track
+            ..strokeWidth = c.trackThickness);
     }
     if (sweepDeg <= 0.01) return;
     _stroke
       ..color = color
       ..strokeWidth = stroke;
     if (amp == 0) {
-      canvas.drawArc(rect, startDeg * math.pi / 180, sweepDeg * math.pi / 180, false, _stroke);
+      canvas.drawArc(rect, startDeg * math.pi / 180, sweepDeg * math.pi / 180,
+          false, _stroke);
       return;
     }
     // ~8 points per wavelength by arc length: smooth on big rings, cheap on small ones.
@@ -386,7 +480,8 @@ class _WavyPainter extends CustomPainter {
     for (var i = 0; i <= steps; i++) {
       final rad = (startDeg + sweepDeg * i / steps) * math.pi / 180;
       final r = radius + amp * math.sin(waves * rad - phaseRad);
-      final pt = Offset(center.dx + r * math.cos(rad), center.dy + r * math.sin(rad));
+      final pt =
+          Offset(center.dx + r * math.cos(rad), center.dy + r * math.sin(rad));
       i == 0 ? _path.moveTo(pt.dx, pt.dy) : _path.lineTo(pt.dx, pt.dy);
     }
     canvas.drawPath(_path, _stroke);

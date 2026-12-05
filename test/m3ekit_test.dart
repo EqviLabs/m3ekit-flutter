@@ -21,7 +21,11 @@ void main() {
 
   test('every shape pair morphs, with matching ends', () {
     for (final a in M3EShape.values) {
-      for (final b in [M3EShape.circle, M3EShape.cookie9Sided, M3EShape.heart]) {
+      for (final b in [
+        M3EShape.circle,
+        M3EShape.cookie9Sided,
+        M3EShape.heart
+      ]) {
         final m = MaterialShapes.morph(a, b);
         final start = m.asCubics(0), end = m.asCubics(1);
         expect(start.length, end.length, reason: '${a.name} -> ${b.name}');
@@ -30,27 +34,37 @@ void main() {
     }
   });
 
-  testWidgets('components render in light and dark without errors', (tester) async {
+  testWidgets('components render in light and dark without errors',
+      (tester) async {
     for (final b in Brightness.values) {
       await tester.pumpWidget(MaterialApp(
         theme: m3eTheme(seed: const Color(0xFF6750A4), brightness: b),
         home: Scaffold(
-          floatingActionButton: M3EFabMenu(items: [M3EFabMenuItem(label: 'Reply', onPressed: () {})]),
+          floatingActionButton: M3EFabMenu(
+              items: [M3EFabMenuItem(label: 'Reply', onPressed: () {})]),
           body: SingleChildScrollView(
             child: Column(children: [
-              M3EMaterialShape(M3EShape.cookie9Sided, size: 64, spinDuration: const Duration(seconds: 10)),
+              M3EMaterialShape(M3EShape.cookie9Sided,
+                  size: 64, spinDuration: const Duration(seconds: 10)),
               const M3ELoadingIndicator(),
               const M3ELoadingIndicator(progress: 0.4, contained: true),
-              const SizedBox(width: 300, child: M3ELinearWavyProgressIndicator(progress: 0.5)),
+              const SizedBox(
+                  width: 300,
+                  child: M3ELinearWavyProgressIndicator(progress: 0.5)),
               const M3ECircularWavyProgressIndicator(),
               M3EButton(label: 'Go', icon: Icons.send, onPressed: () {}),
-              M3EButton.toggle(label: 'Bold', checked: true, onCheckedChange: (_) {}),
+              M3EButton.toggle(
+                  label: 'Bold', checked: true, onCheckedChange: (_) {}),
               M3EButtonGroup(
-                items: const [M3EButtonGroupItem(label: 'Day'), M3EButtonGroupItem(label: 'Week')],
+                items: const [
+                  M3EButtonGroupItem(label: 'Day'),
+                  M3EButtonGroupItem(label: 'Week')
+                ],
                 selected: const {0},
                 onSelectionChanged: (_) {},
               ),
-              M3ESplitButton(label: 'Send', onPressed: () {}, menuItems: const []),
+              M3ESplitButton(
+                  label: 'Send', onPressed: () {}, menuItems: const []),
             ]),
           ),
         ),
@@ -62,25 +76,36 @@ void main() {
 
   testWidgets('a static determinate wavy bar stops ticking', (tester) async {
     await tester.pumpWidget(const MaterialApp(
-      home: Center(child: SizedBox(width: 200, child: M3ELinearWavyProgressIndicator(progress: 0.5, flat: true))),
+      home: Center(
+          child: SizedBox(
+              width: 200,
+              child:
+                  M3ELinearWavyProgressIndicator(progress: 0.5, flat: true))),
     ));
     await tester.pump(const Duration(seconds: 1));
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
-  testWidgets('a settled wavy bar repaints when the stop indicator is hidden', (tester) async {
+  testWidgets('a settled wavy bar repaints when the stop indicator is hidden',
+      (tester) async {
     final boundaryKey = GlobalKey();
     Widget app(bool showStopIndicator) => MaterialApp(
-      home: Center(child: RepaintBoundary(
-        key: boundaryKey,
-        child: SizedBox(width: 200, child: M3ELinearWavyProgressIndicator(
-          progress: 0.5, flat: true, showStopIndicator: showStopIndicator,
-        )),
-      )),
-    );
+          home: Center(
+              child: RepaintBoundary(
+            key: boundaryKey,
+            child: SizedBox(
+                width: 200,
+                child: M3ELinearWavyProgressIndicator(
+                  progress: 0.5,
+                  flat: true,
+                  showStopIndicator: showStopIndicator,
+                )),
+          )),
+        );
 
     Future<Uint8List> pixels() async {
-      final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final boundary = boundaryKey.currentContext!.findRenderObject()!
+          as RenderRepaintBoundary;
       final image = boundary.toImageSync();
       final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
       image.dispose();
@@ -95,11 +120,13 @@ void main() {
     expect(after, isNot(equals(before)));
   });
 
-  testWidgets('the indeterminate loader follows changes to Reduce Motion', (tester) async {
-    Widget app(bool disableAnimations) => MaterialApp(home: MediaQuery(
-      data: MediaQueryData(disableAnimations: disableAnimations),
-      child: const Center(child: M3ELoadingIndicator()),
-    ));
+  testWidgets('the indeterminate loader follows changes to Reduce Motion',
+      (tester) async {
+    Widget app(bool disableAnimations) => MaterialApp(
+            home: MediaQuery(
+          data: MediaQueryData(disableAnimations: disableAnimations),
+          child: const Center(child: M3ELoadingIndicator()),
+        ));
 
     await tester.pumpWidget(app(true));
     await tester.pump(const Duration(seconds: 1));
@@ -115,7 +142,8 @@ void main() {
   });
 
   testWidgets('a morph settles and stops scheduling frames', (tester) async {
-    Widget app(M3EShape s) => MaterialApp(home: Center(child: M3EMaterialShape(s, size: 80)));
+    Widget app(M3EShape s) =>
+        MaterialApp(home: Center(child: M3EMaterialShape(s, size: 80)));
     await tester.pumpWidget(app(M3EShape.circle));
     await tester.pumpWidget(app(M3EShape.heart));
     await tester.pumpAndSettle();

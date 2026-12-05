@@ -7,7 +7,8 @@ import 'geometry.dart';
 
 /// A polygon with optionally rounded corners, built from cubic curves.
 class RoundedPolygon {
-  RoundedPolygon._(this.features, this.center) : cubics = _buildCubics(features, center);
+  RoundedPolygon._(this.features, this.center)
+      : cubics = _buildCubics(features, center);
 
   final List<Feature> features;
   final M3EPoint center;
@@ -55,8 +56,9 @@ class RoundedPolygon {
     return out;
   }
 
-  RoundedPolygon transformed(PointTransformer f) =>
-      RoundedPolygon._(features.map((e) => e.transformed(f)).toList(growable: false), center.transformed(f));
+  RoundedPolygon transformed(PointTransformer f) => RoundedPolygon._(
+      features.map((e) => e.transformed(f)).toList(growable: false),
+      center.transformed(f));
 
   /// Rotates by [degrees] around the origin.
   RoundedPolygon rotated(double degrees) {
@@ -65,7 +67,8 @@ class RoundedPolygon {
     return transformed((x, y) => M3EPoint(x * c - y * s, x * s + y * c));
   }
 
-  RoundedPolygon scaled(double sx, double sy) => transformed((x, y) => M3EPoint(x * sx, y * sy));
+  RoundedPolygon scaled(double sx, double sy) =>
+      transformed((x, y) => M3EPoint(x * sx, y * sy));
 
   /// Fits the polygon into the [0, 1] square, keeping its aspect ratio.
   RoundedPolygon normalized() {
@@ -75,7 +78,8 @@ class RoundedPolygon {
     final side = math.max(width, height);
     final offsetX = (side - width) / 2 - b[0];
     final offsetY = (side - height) / 2 - b[1];
-    return transformed((x, y) => M3EPoint((x + offsetX) / side, (y + offsetY) / side));
+    return transformed(
+        (x, y) => M3EPoint((x + offsetX) / side, (y + offsetY) / side));
   }
 
   List<double> calculateBounds({bool approximate = true}) {
@@ -99,8 +103,12 @@ class RoundedPolygon {
       double centerY = 0,
       CornerRounding rounding = CornerRounding.unrounded,
       List<CornerRounding>? perVertexRounding}) {
-    return RoundedPolygon.fromVertices(_verticesFromNumVerts(numVertices, radius, centerX, centerY),
-        rounding: rounding, perVertexRounding: perVertexRounding, centerX: centerX, centerY: centerY);
+    return RoundedPolygon.fromVertices(
+        _verticesFromNumVerts(numVertices, radius, centerX, centerY),
+        rounding: rounding,
+        perVertexRounding: perVertexRounding,
+        centerX: centerX,
+        centerY: centerY);
   }
 
   static const double unsetCenter = -double.maxFinite;
@@ -112,26 +120,39 @@ class RoundedPolygon {
       double centerY = unsetCenter}) {
     assert(vertices.length >= 6, 'Polygons must have at least 3 vertices');
     assert(vertices.length.isEven, 'The vertices array should have even size');
-    assert(perVertexRounding == null || perVertexRounding.length * 2 == vertices.length);
+    assert(perVertexRounding == null ||
+        perVertexRounding.length * 2 == vertices.length);
     final n = vertices.length ~/ 2;
     final roundedCorners = <_RoundedCorner>[
       for (var i = 0; i < n; i++)
         _RoundedCorner(
-          M3EPoint(vertices[((i + n - 1) % n) * 2], vertices[((i + n - 1) % n) * 2 + 1]),
+          M3EPoint(vertices[((i + n - 1) % n) * 2],
+              vertices[((i + n - 1) % n) * 2 + 1]),
           M3EPoint(vertices[i * 2], vertices[i * 2 + 1]),
-          M3EPoint(vertices[((i + 1) % n) * 2], vertices[((i + 1) % n) * 2 + 1]),
+          M3EPoint(
+              vertices[((i + 1) % n) * 2], vertices[((i + 1) % n) * 2 + 1]),
           perVertexRounding?[i] ?? rounding,
         ),
     ];
 
     final cutAdjusts = List<(double, double)>.generate(n, (ix) {
-      final expectedRoundCut = roundedCorners[ix].expectedRoundCut + roundedCorners[(ix + 1) % n].expectedRoundCut;
-      final expectedCut = roundedCorners[ix].expectedCut + roundedCorners[(ix + 1) % n].expectedCut;
+      final expectedRoundCut = roundedCorners[ix].expectedRoundCut +
+          roundedCorners[(ix + 1) % n].expectedRoundCut;
+      final expectedCut = roundedCorners[ix].expectedCut +
+          roundedCorners[(ix + 1) % n].expectedCut;
       final vtxX = vertices[ix * 2], vtxY = vertices[ix * 2 + 1];
-      final nextVtxX = vertices[((ix + 1) % n) * 2], nextVtxY = vertices[((ix + 1) % n) * 2 + 1];
+      final nextVtxX = vertices[((ix + 1) % n) * 2],
+          nextVtxY = vertices[((ix + 1) % n) * 2 + 1];
       final sideSize = distanceOf(vtxX - nextVtxX, vtxY - nextVtxY);
-      if (expectedRoundCut > sideSize) return (sideSize / expectedRoundCut, 0.0);
-      if (expectedCut > sideSize) return (1.0, (sideSize - expectedRoundCut) / (expectedCut - expectedRoundCut));
+      if (expectedRoundCut > sideSize) {
+        return (sideSize / expectedRoundCut, 0.0);
+      }
+      if (expectedCut > sideSize) {
+        return (
+          1.0,
+          (sideSize - expectedRoundCut) / (expectedCut - expectedRoundCut)
+        );
+      }
       return (1.0, 1.0);
     });
 
@@ -141,7 +162,9 @@ class RoundedPolygon {
       for (var delta = 0; delta <= 1; delta++) {
         final (roundCutRatio, cutRatio) = cutAdjusts[(i + n - 1 + delta) % n];
         allowedCuts.add(roundedCorners[i].expectedRoundCut * roundCutRatio +
-            (roundedCorners[i].expectedCut - roundedCorners[i].expectedRoundCut) * cutRatio);
+            (roundedCorners[i].expectedCut -
+                    roundedCorners[i].expectedRoundCut) *
+                cutRatio);
       }
       corners.add(roundedCorners[i].getCubics(allowedCuts[0], allowedCuts[1]));
     }
@@ -152,9 +175,13 @@ class RoundedPolygon {
       final curr = M3EPoint(vertices[i * 2], vertices[i * 2 + 1]);
       final prevP = M3EPoint(vertices[prev * 2], vertices[prev * 2 + 1]);
       final nextP = M3EPoint(vertices[next * 2], vertices[next * 2 + 1]);
-      features.add(Feature.corner(corners[i], convex: convex(prevP, curr, nextP)));
+      features
+          .add(Feature.corner(corners[i], convex: convex(prevP, curr, nextP)));
       final last = corners[i].last, first = corners[next].first;
-      features.add(Feature.edge([Cubic.straightLine(last.anchor1X, last.anchor1Y, first.anchor0X, first.anchor0Y)]));
+      features.add(Feature.edge([
+        Cubic.straightLine(
+            last.anchor1X, last.anchor1Y, first.anchor0X, first.anchor0Y)
+      ]));
     }
     final c = (centerX == unsetCenter || centerY == unsetCenter)
         ? _calculateCenter(vertices)
@@ -172,10 +199,12 @@ class RoundedPolygon {
     return M3EPoint(cx / n, cy / n);
   }
 
-  static List<double> _verticesFromNumVerts(int numVertices, double radius, double centerX, double centerY) {
+  static List<double> _verticesFromNumVerts(
+      int numVertices, double radius, double centerX, double centerY) {
     final result = <double>[];
     for (var i = 0; i < numVertices; i++) {
-      final v = radialToCartesian(radius, math.pi / numVertices * 2 * i) + M3EPoint(centerX, centerY);
+      final v = radialToCartesian(radius, math.pi / numVertices * 2 * i) +
+          M3EPoint(centerX, centerY);
       result
         ..add(v.x)
         ..add(v.y);
@@ -183,7 +212,11 @@ class RoundedPolygon {
     return result;
   }
 
-  factory RoundedPolygon.circle({int numVertices = 8, double radius = 1, double centerX = 0, double centerY = 0}) {
+  factory RoundedPolygon.circle(
+      {int numVertices = 8,
+      double radius = 1,
+      double centerX = 0,
+      double centerY = 0}) {
     assert(numVertices >= 3);
     final theta = math.pi / numVertices;
     return RoundedPolygon.regular(numVertices,
@@ -202,8 +235,12 @@ class RoundedPolygon {
       double centerY = 0}) {
     final left = centerX - width / 2, top = centerY - height / 2;
     final right = centerX + width / 2, bottom = centerY + height / 2;
-    return RoundedPolygon.fromVertices([right, bottom, left, bottom, left, top, right, top],
-        rounding: rounding, perVertexRounding: perVertexRounding, centerX: centerX, centerY: centerY);
+    return RoundedPolygon.fromVertices(
+        [right, bottom, left, bottom, left, top, right, top],
+        rounding: rounding,
+        perVertexRounding: perVertexRounding,
+        centerX: centerX,
+        centerY: centerY);
   }
 
   factory RoundedPolygon.star(int numVerticesPerRadius,
@@ -217,7 +254,12 @@ class RoundedPolygon {
     assert(radius > 0 && innerRadius > 0 && innerRadius < radius);
     var pvr = perVertexRounding;
     if (pvr == null && innerRounding != null) {
-      pvr = [for (var i = 0; i < numVerticesPerRadius; i++) ...[rounding, innerRounding]];
+      pvr = [
+        for (var i = 0; i < numVerticesPerRadius; i++) ...[
+          rounding,
+          innerRounding
+        ]
+      ];
     }
     final verts = <double>[];
     for (var i = 0; i < numVerticesPerRadius; i++) {
@@ -225,13 +267,17 @@ class RoundedPolygon {
       verts
         ..add(v.x + centerX)
         ..add(v.y + centerY);
-      v = radialToCartesian(innerRadius, math.pi / numVerticesPerRadius * (2 * i + 1));
+      v = radialToCartesian(
+          innerRadius, math.pi / numVerticesPerRadius * (2 * i + 1));
       verts
         ..add(v.x + centerX)
         ..add(v.y + centerY);
     }
     return RoundedPolygon.fromVertices(verts,
-        rounding: rounding, perVertexRounding: pvr, centerX: centerX, centerY: centerY);
+        rounding: rounding,
+        perVertexRounding: pvr,
+        centerX: centerX,
+        centerY: centerY);
   }
 }
 
@@ -246,7 +292,8 @@ class _RoundedCorner {
       smoothing = rounding?.smoothing ?? 0;
       cosAngle = d1.dot(d2);
       sinAngle = math.sqrt(1 - square(cosAngle));
-      expectedRoundCut = sinAngle > 1e-3 ? cornerRadius * (cosAngle + 1) / sinAngle : 0;
+      expectedRoundCut =
+          sinAngle > 1e-3 ? cornerRadius * (cosAngle + 1) / sinAngle : 0;
     } else {
       d1 = M3EPoint.zero;
       d2 = M3EPoint.zero;
@@ -260,14 +307,20 @@ class _RoundedCorner {
 
   final M3EPoint p0, p1, p2;
   late final M3EPoint d1, d2;
-  late final double cornerRadius, smoothing, cosAngle, sinAngle, expectedRoundCut;
+  late final double cornerRadius,
+      smoothing,
+      cosAngle,
+      sinAngle,
+      expectedRoundCut;
   M3EPoint center = M3EPoint.zero;
 
   double get expectedCut => (1 + smoothing) * expectedRoundCut;
 
   List<Cubic> getCubics(double allowedCut0, double allowedCut1) {
     final allowedCut = math.min(allowedCut0, allowedCut1);
-    if (expectedRoundCut < distanceEpsilon || allowedCut < distanceEpsilon || cornerRadius < distanceEpsilon) {
+    if (expectedRoundCut < distanceEpsilon ||
+        allowedCut < distanceEpsilon ||
+        cornerRadius < distanceEpsilon) {
       center = p1;
       return [Cubic.straightLine(p1.x, p1.y, p1.x, p1.y)];
     }
@@ -279,11 +332,15 @@ class _RoundedCorner {
     center = p1 + ((d1 + d2) / 2).direction * centerDistance;
     final ci0 = p1 + d1 * actualRoundCut;
     final ci2 = p1 + d2 * actualRoundCut;
-    final flanking0 = _flankingCurve(actualRoundCut, s0, p1, p0, ci0, ci2, center, actualR);
-    final flanking2 = _flankingCurve(actualRoundCut, s1, p1, p2, ci2, ci0, center, actualR).reverse();
+    final flanking0 =
+        _flankingCurve(actualRoundCut, s0, p1, p0, ci0, ci2, center, actualR);
+    final flanking2 =
+        _flankingCurve(actualRoundCut, s1, p1, p2, ci2, ci0, center, actualR)
+            .reverse();
     return [
       flanking0,
-      Cubic.circularArc(center.x, center.y, flanking0.anchor1X, flanking0.anchor1Y, flanking2.anchor0X, flanking2.anchor0Y),
+      Cubic.circularArc(center.x, center.y, flanking0.anchor1X,
+          flanking0.anchor1Y, flanking2.anchor0X, flanking2.anchor0Y),
       flanking2,
     ];
   }
@@ -291,25 +348,41 @@ class _RoundedCorner {
   double _actualSmoothing(double allowedCut) {
     if (allowedCut > expectedCut) return smoothing;
     if (allowedCut > expectedRoundCut) {
-      return smoothing * (allowedCut - expectedRoundCut) / (expectedCut - expectedRoundCut);
+      return smoothing *
+          (allowedCut - expectedRoundCut) /
+          (expectedCut - expectedRoundCut);
     }
     return 0;
   }
 
-  Cubic _flankingCurve(double actualRoundCut, double smoothingValue, M3EPoint corner, M3EPoint sideStart,
-      M3EPoint circleSegmentIntersection, M3EPoint otherCircleSegmentIntersection, M3EPoint circleCenter, double actualR) {
+  Cubic _flankingCurve(
+      double actualRoundCut,
+      double smoothingValue,
+      M3EPoint corner,
+      M3EPoint sideStart,
+      M3EPoint circleSegmentIntersection,
+      M3EPoint otherCircleSegmentIntersection,
+      M3EPoint circleCenter,
+      double actualR) {
     final sideDirection = (sideStart - corner).direction;
-    final curveStart = corner + sideDirection * actualRoundCut * (1 + smoothingValue);
-    final p = interpolatePoint(circleSegmentIntersection,
-        (circleSegmentIntersection + otherCircleSegmentIntersection) / 2, smoothingValue);
-    final curveEnd = circleCenter + directionVector(p.x - circleCenter.x, p.y - circleCenter.y) * actualR;
+    final curveStart =
+        corner + sideDirection * actualRoundCut * (1 + smoothingValue);
+    final p = interpolatePoint(
+        circleSegmentIntersection,
+        (circleSegmentIntersection + otherCircleSegmentIntersection) / 2,
+        smoothingValue);
+    final curveEnd = circleCenter +
+        directionVector(p.x - circleCenter.x, p.y - circleCenter.y) * actualR;
     final circleTangent = (curveEnd - circleCenter).rotate90();
-    final anchorEnd = _lineIntersection(sideStart, sideDirection, curveEnd, circleTangent) ?? circleSegmentIntersection;
+    final anchorEnd =
+        _lineIntersection(sideStart, sideDirection, curveEnd, circleTangent) ??
+            circleSegmentIntersection;
     final anchorStart = (curveStart + anchorEnd * 2) / 3;
     return Cubic.fromPoints(curveStart, anchorStart, anchorEnd, curveEnd);
   }
 
-  M3EPoint? _lineIntersection(M3EPoint p0, M3EPoint d0, M3EPoint p1, M3EPoint d1) {
+  M3EPoint? _lineIntersection(
+      M3EPoint p0, M3EPoint d0, M3EPoint p1, M3EPoint d1) {
     final rotatedD1 = d1.rotate90();
     final den = d0.dot(rotatedD1);
     if (den.abs() < distanceEpsilon) return null;

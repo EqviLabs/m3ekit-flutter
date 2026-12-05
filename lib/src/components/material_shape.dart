@@ -45,10 +45,12 @@ class M3EMaterialShape extends StatefulWidget {
   State<M3EMaterialShape> createState() => _M3EMaterialShapeState();
 }
 
-class _M3EMaterialShapeState extends State<M3EMaterialShape> with TickerProviderStateMixin {
+class _M3EMaterialShapeState extends State<M3EMaterialShape>
+    with TickerProviderStateMixin {
   late M3EShape _from = widget.shape;
   late M3EShape _to = widget.shape;
-  late final AnimationController _morph = AnimationController.unbounded(vsync: this, value: 1);
+  late final AnimationController _morph =
+      AnimationController.unbounded(vsync: this, value: 1);
   AnimationController? _spin;
 
   @override
@@ -63,7 +65,8 @@ class _M3EMaterialShapeState extends State<M3EMaterialShape> with TickerProvider
     if (widget.shape != _to) {
       _from = _to;
       _to = widget.shape;
-      final spring = widget.spring ?? M3ETheme.of(context).motion.defaultSpatial;
+      final spring =
+          widget.spring ?? M3ETheme.of(context).motion.defaultSpatial;
       _morph.animateWith(spring.simulate(0, 1));
     }
     if (old.spinDuration != widget.spinDuration) _syncSpin();
@@ -97,15 +100,22 @@ class _M3EMaterialShapeState extends State<M3EMaterialShape> with TickerProvider
         size: Size.square(widget.size ?? 48),
       ),
     );
-    if (widget.rotation != 0) child = Transform.rotate(angle: widget.rotation * 3.141592653589793 / 180, child: child);
+    if (widget.rotation != 0) {
+      child = Transform.rotate(
+          angle: widget.rotation * 3.141592653589793 / 180, child: child);
+    }
     if (_spin != null) child = RotationTransition(turns: _spin!, child: child);
     final s = widget.size;
-    return ExcludeSemantics(child: s == null ? AspectRatio(aspectRatio: 1, child: child) : SizedBox.square(dimension: s, child: child));
+    return ExcludeSemantics(
+        child: s == null
+            ? AspectRatio(aspectRatio: 1, child: child)
+            : SizedBox.square(dimension: s, child: child));
   }
 }
 
 class _MorphPainter extends CustomPainter {
-  _MorphPainter(this.morph, this.progress, this.color) : super(repaint: progress);
+  _MorphPainter(this.morph, this.progress, this.color)
+      : super(repaint: progress);
 
   final Morph morph;
   final Animation<double> progress;
@@ -120,5 +130,6 @@ class _MorphPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MorphPainter old) => old.morph != morph || old.color != color || old.progress != progress;
+  bool shouldRepaint(_MorphPainter old) =>
+      old.morph != morph || old.color != color || old.progress != progress;
 }

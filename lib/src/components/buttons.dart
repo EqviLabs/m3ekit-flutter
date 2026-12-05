@@ -10,7 +10,8 @@ enum M3EButtonShape { round, square }
 
 /// Animates a double toward [target] with an M3 spring. Rebuilds [builder] only while moving.
 class _Spring extends StatefulWidget {
-  const _Spring({required this.target, required this.spring, required this.builder});
+  const _Spring(
+      {required this.target, required this.spring, required this.builder});
 
   final double target;
   final M3ESpring spring;
@@ -21,13 +22,15 @@ class _Spring extends StatefulWidget {
 }
 
 class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController.unbounded(vsync: this, value: widget.target);
+  late final AnimationController _c =
+      AnimationController.unbounded(vsync: this, value: widget.target);
 
   @override
   void didUpdateWidget(_Spring old) {
     super.didUpdateWidget(old);
     if (widget.target != old.target) {
-      _c.animateWith(widget.spring.simulate(_c.value, widget.target, _c.velocity));
+      _c.animateWith(
+          widget.spring.simulate(_c.value, widget.target, _c.velocity));
     }
   }
 
@@ -38,21 +41,31 @@ class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      AnimatedBuilder(animation: _c, builder: (context, _) => widget.builder(context, _c.value));
+  Widget build(BuildContext context) => AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) => widget.builder(context, _c.value));
 }
 
-(Color, Color, Color?) _colors(ColorScheme s, M3EButtonVariant v, bool checked, bool toggle) {
+(Color, Color, Color?) _colors(
+    ColorScheme s, M3EButtonVariant v, bool checked, bool toggle) {
   // (container, content, border)
   switch (v) {
     case M3EButtonVariant.filled:
-      return toggle && !checked ? (s.surfaceContainer, s.onSurfaceVariant, null) : (s.primary, s.onPrimary, null);
+      return toggle && !checked
+          ? (s.surfaceContainer, s.onSurfaceVariant, null)
+          : (s.primary, s.onPrimary, null);
     case M3EButtonVariant.tonal:
-      return toggle && checked ? (s.secondary, s.onSecondary, null) : (s.secondaryContainer, s.onSecondaryContainer, null);
+      return toggle && checked
+          ? (s.secondary, s.onSecondary, null)
+          : (s.secondaryContainer, s.onSecondaryContainer, null);
     case M3EButtonVariant.elevated:
-      return toggle && checked ? (s.primary, s.onPrimary, null) : (s.surfaceContainerLow, s.primary, null);
+      return toggle && checked
+          ? (s.primary, s.onPrimary, null)
+          : (s.surfaceContainerLow, s.primary, null);
     case M3EButtonVariant.outlined:
-      return toggle && checked ? (s.inverseSurface, s.onInverseSurface, null) : (Colors.transparent, s.onSurfaceVariant, s.outlineVariant);
+      return toggle && checked
+          ? (s.inverseSurface, s.onInverseSurface, null)
+          : (Colors.transparent, s.onSurfaceVariant, s.outlineVariant);
     case M3EButtonVariant.text:
       return (Colors.transparent, s.primary, null);
   }
@@ -111,7 +124,8 @@ class M3EButton extends StatefulWidget {
   final Color? containerColor;
   final Color? contentColor;
 
-  bool get _enabled => checked == null ? onPressed != null : onCheckedChange != null;
+  bool get _enabled =>
+      checked == null ? onPressed != null : onCheckedChange != null;
 
   @override
   State<M3EButton> createState() => _M3EButtonState();
@@ -127,11 +141,13 @@ class _M3EButtonState extends State<M3EButton> {
     final motion = M3ETheme.of(context).motion;
     final toggle = w.checked != null;
     final checked = w.checked ?? false;
-    var (container, content, border) = _colors(scheme, w.variant, checked, toggle);
+    var (container, content, border) =
+        _colors(scheme, w.variant, checked, toggle);
     container = w.containerColor ?? container;
     content = w.contentColor ?? content;
     if (!w._enabled) {
-      container = w.variant == M3EButtonVariant.text || w.variant == M3EButtonVariant.outlined
+      container = w.variant == M3EButtonVariant.text ||
+              w.variant == M3EButtonVariant.outlined
           ? Colors.transparent
           : scheme.onSurface.withValues(alpha: 0.1);
       content = scheme.onSurface.withValues(alpha: 0.38);
@@ -147,13 +163,18 @@ class _M3EButtonState extends State<M3EButton> {
         ? null
         : Text(w.label!,
             maxLines: 1,
-            style: TextStyle(fontSize: w.size.fontSize, fontWeight: FontWeight.w500, color: content, height: 1.2));
+            style: TextStyle(
+                fontSize: w.size.fontSize,
+                fontWeight: FontWeight.w500,
+                color: content,
+                height: 1.2));
     final row = Row(
       mainAxisSize: w.fillWidth ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (w.icon != null) Icon(w.icon, size: w.size.iconSize, color: content),
-        if (w.icon != null && text != null) SizedBox(width: w.size.height >= 96 ? 12 : 8),
+        if (w.icon != null && text != null)
+          SizedBox(width: w.size.height >= 96 ? 12 : 8),
         if (text != null) Flexible(child: text),
         if (w.trailingIcon != null) ...[
           const SizedBox(width: 8),
@@ -171,7 +192,8 @@ class _M3EButtonState extends State<M3EButton> {
         spring: motion.fastSpatial,
         builder: (context, radius) => Material(
           color: container,
-          elevation: w.variant == M3EButtonVariant.elevated && w._enabled ? 1 : 0,
+          elevation:
+              w.variant == M3EButtonVariant.elevated && w._enabled ? 1 : 0,
           shadowColor: scheme.shadow,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius.clamp(0, full)),
@@ -179,14 +201,18 @@ class _M3EButtonState extends State<M3EButton> {
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: !w._enabled ? null : () => toggle ? w.onCheckedChange!(!checked) : w.onPressed!(),
+            onTap: !w._enabled
+                ? null
+                : () => toggle ? w.onCheckedChange!(!checked) : w.onPressed!(),
             onHighlightChanged: (v) => setState(() => _pressed = v),
             splashColor: content.withValues(alpha: 0.1),
             highlightColor: content.withValues(alpha: 0.08),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: w.size.height, minWidth: w.size.height),
+              constraints: BoxConstraints(
+                  minHeight: w.size.height, minWidth: w.size.height),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: w.label == null ? 0 : w.size.padding),
+                padding: EdgeInsets.symmetric(
+                    horizontal: w.label == null ? 0 : w.size.padding),
                 child: Center(widthFactor: 1, child: row),
               ),
             ),
@@ -244,7 +270,8 @@ class M3EButtonGroup extends StatelessWidget {
               target: on ? 1 : 0,
               spring: motion.fastSpatial,
               builder: (context, t) {
-                double r(bool outer) => outer ? full : inner + (full - inner) * t.clamp(0.0, 1.0);
+                double r(bool outer) =>
+                    outer ? full : inner + (full - inner) * t.clamp(0.0, 1.0);
                 return Material(
                   color: container,
                   shape: RoundedRectangleBorder(
@@ -256,7 +283,8 @@ class M3EButtonGroup extends StatelessWidget {
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () {
-                      final next = multiSelect ? ({...selected}..toggle(i)) : {i};
+                      final next =
+                          multiSelect ? ({...selected}..toggle(i)) : {i};
                       onSelectionChanged(next);
                     },
                     child: SizedBox(
@@ -264,11 +292,17 @@ class M3EButtonGroup extends StatelessWidget {
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: size.padding),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          if (items[i].icon != null) Icon(items[i].icon, size: size.iconSize, color: content),
-                          if (items[i].icon != null && items[i].label != null) const SizedBox(width: 8),
+                          if (items[i].icon != null)
+                            Icon(items[i].icon,
+                                size: size.iconSize, color: content),
+                          if (items[i].icon != null && items[i].label != null)
+                            const SizedBox(width: 8),
                           if (items[i].label != null)
                             Text(items[i].label!,
-                                style: TextStyle(fontSize: size.fontSize, fontWeight: FontWeight.w500, color: content)),
+                                style: TextStyle(
+                                    fontSize: size.fontSize,
+                                    fontWeight: FontWeight.w500,
+                                    color: content)),
                         ]),
                       ),
                     ),
@@ -321,7 +355,8 @@ class _M3ESplitButtonState extends State<M3ESplitButton> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final motion = M3ETheme.of(context).motion;
-    final (container, content, border) = _colors(scheme, widget.variant, false, false);
+    final (container, content, border) =
+        _colors(scheme, widget.variant, false, false);
     final h = widget.size.height;
     final full = h / 2;
     const inner = 4.0;
@@ -331,7 +366,9 @@ class _M3ESplitButtonState extends State<M3ESplitButton> {
         color: container,
         shape: RoundedRectangleBorder(
             side: side,
-            borderRadius: BorderRadius.horizontal(left: Radius.circular(full), right: const Radius.circular(inner))),
+            borderRadius: BorderRadius.horizontal(
+                left: Radius.circular(full),
+                right: const Radius.circular(inner))),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: widget.onPressed,
@@ -340,9 +377,15 @@ class _M3ESplitButtonState extends State<M3ESplitButton> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: widget.size.padding),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (widget.icon != null) ...[Icon(widget.icon, size: widget.size.iconSize, color: content), const SizedBox(width: 8)],
+                if (widget.icon != null) ...[
+                  Icon(widget.icon, size: widget.size.iconSize, color: content),
+                  const SizedBox(width: 8)
+                ],
                 Text(widget.label,
-                    style: TextStyle(fontSize: widget.size.fontSize, fontWeight: FontWeight.w500, color: content)),
+                    style: TextStyle(
+                        fontSize: widget.size.fontSize,
+                        fontWeight: FontWeight.w500,
+                        color: content)),
               ]),
             ),
           ),
@@ -362,16 +405,20 @@ class _M3ESplitButtonState extends State<M3ESplitButton> {
             shape: RoundedRectangleBorder(
                 side: side,
                 borderRadius: BorderRadius.horizontal(
-                    left: Radius.circular(inner + (full - inner) * t.clamp(0.0, 1.0)), right: Radius.circular(full))),
+                    left: Radius.circular(
+                        inner + (full - inner) * t.clamp(0.0, 1.0)),
+                    right: Radius.circular(full))),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => controller.isOpen ? controller.close() : controller.open(),
+              onTap: () =>
+                  controller.isOpen ? controller.close() : controller.open(),
               child: SizedBox(
                 height: h,
                 width: h * 0.9,
                 child: Transform.rotate(
                   angle: t * 3.141592653589793,
-                  child: Icon(Icons.keyboard_arrow_down, size: widget.size.iconSize, color: content),
+                  child: Icon(Icons.keyboard_arrow_down,
+                      size: widget.size.iconSize, color: content),
                 ),
               ),
             ),
@@ -385,7 +432,8 @@ class _M3ESplitButtonState extends State<M3ESplitButton> {
 /// One action in an [M3EFabMenu].
 @immutable
 class M3EFabMenuItem {
-  const M3EFabMenuItem({required this.label, this.icon, required this.onPressed});
+  const M3EFabMenuItem(
+      {required this.label, this.icon, required this.onPressed});
   final String label;
   final IconData? icon;
   final VoidCallback onPressed;
@@ -394,7 +442,12 @@ class M3EFabMenuItem {
 /// Material 3 Expressive FAB menu: the FAB morphs into a round close button and the items spring
 /// out above it with a stagger. Place it with `Scaffold.floatingActionButton`.
 class M3EFabMenu extends StatefulWidget {
-  const M3EFabMenu({super.key, required this.items, this.icon = Icons.add, this.expanded, this.onExpandedChange});
+  const M3EFabMenu(
+      {super.key,
+      required this.items,
+      this.icon = Icons.add,
+      this.expanded,
+      this.onExpandedChange});
 
   final List<M3EFabMenuItem> items;
   final IconData icon;
@@ -429,7 +482,10 @@ class _M3EFabMenuState extends State<M3EFabMenu> {
           _Spring(
             // Items closest to the FAB come first.
             target: open ? 1 : 0,
-            spring: M3ESpring(motion.fastSpatial.dampingRatio, motion.fastSpatial.stiffness - 60.0 * (widget.items.length - 1 - i)),
+            spring: M3ESpring(
+                motion.fastSpatial.dampingRatio,
+                motion.fastSpatial.stiffness -
+                    60.0 * (widget.items.length - 1 - i)),
             builder: (context, t) {
               final v = t.clamp(0.0, 1.0);
               if (v == 0) return const SizedBox.shrink();
@@ -453,10 +509,18 @@ class _M3EFabMenuState extends State<M3EFabMenu> {
                           height: 56,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 24),
-                            child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              if (item.icon != null) ...[Icon(item.icon, color: scheme.onPrimaryContainer), const SizedBox(width: 12)],
+                            child:
+                                Row(mainAxisSize: MainAxisSize.min, children: [
+                              if (item.icon != null) ...[
+                                Icon(item.icon,
+                                    color: scheme.onPrimaryContainer),
+                                const SizedBox(width: 12)
+                              ],
                               Text(item.label,
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: scheme.onPrimaryContainer)),
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: scheme.onPrimaryContainer)),
                             ]),
                           ),
                         ),
@@ -475,7 +539,8 @@ class _M3EFabMenuState extends State<M3EFabMenu> {
             final v = t.clamp(0.0, 1.0);
             return Material(
               color: Color.lerp(scheme.primaryContainer, scheme.primary, v),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16 + 12 * v)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16 + 12 * v)),
               elevation: 3,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -484,7 +549,9 @@ class _M3EFabMenuState extends State<M3EFabMenu> {
                   dimension: 56,
                   child: Transform.rotate(
                     angle: v * 3.141592653589793 / 4,
-                    child: Icon(widget.icon, color: Color.lerp(scheme.onPrimaryContainer, scheme.onPrimary, v)),
+                    child: Icon(widget.icon,
+                        color: Color.lerp(
+                            scheme.onPrimaryContainer, scheme.onPrimary, v)),
                   ),
                 ),
               ),

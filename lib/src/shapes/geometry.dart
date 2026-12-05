@@ -38,7 +38,8 @@ class M3EPoint {
   M3EPoint transformed(PointTransformer f) => f(x, y);
 
   @override
-  bool operator ==(Object other) => other is M3EPoint && other.x == x && other.y == y;
+  bool operator ==(Object other) =>
+      other is M3EPoint && other.x == x && other.y == y;
 
   @override
   int get hashCode => Object.hash(x, y);
@@ -69,16 +70,20 @@ M3EPoint directionVector(double x, double y) {
   return M3EPoint(x / d, y / d);
 }
 
-M3EPoint directionVectorAngle(double angleRadians) => M3EPoint(math.cos(angleRadians), math.sin(angleRadians));
+M3EPoint directionVectorAngle(double angleRadians) =>
+    M3EPoint(math.cos(angleRadians), math.sin(angleRadians));
 
-M3EPoint radialToCartesian(double radius, double angleRadians, [M3EPoint center = M3EPoint.zero]) =>
+M3EPoint radialToCartesian(double radius, double angleRadians,
+        [M3EPoint center = M3EPoint.zero]) =>
     directionVectorAngle(angleRadians) * radius + center;
 
 double square(double x) => x * x;
 
-double interpolate(double start, double stop, double fraction) => (1 - fraction) * start + fraction * stop;
+double interpolate(double start, double stop, double fraction) =>
+    (1 - fraction) * start + fraction * stop;
 
-M3EPoint interpolatePoint(M3EPoint a, M3EPoint b, double f) => M3EPoint(interpolate(a.x, b.x, f), interpolate(a.y, b.y, f));
+M3EPoint interpolatePoint(M3EPoint a, M3EPoint b, double f) =>
+    M3EPoint(interpolate(a.x, b.x, f), interpolate(a.y, b.y, f));
 
 /// Kotlin's `(num % mod + mod) % mod` with float remainder semantics.
 double positiveModulo(double num, double mod) {
@@ -86,7 +91,8 @@ double positiveModulo(double num, double mod) {
   return (r + mod).remainder(mod);
 }
 
-bool convex(M3EPoint previous, M3EPoint current, M3EPoint next) => (current - previous).clockwise(next - current);
+bool convex(M3EPoint previous, M3EPoint current, M3EPoint next) =>
+    (current - previous).clockwise(next - current);
 
 bool progressInRange(double progress, double from, double to) {
   if (to >= from) return progress >= from && progress <= to;

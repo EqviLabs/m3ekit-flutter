@@ -11,16 +11,19 @@ class M3ESpring {
   final double dampingRatio;
   final double stiffness;
 
-  SpringDescription get description =>
-      SpringDescription.withDampingRatio(mass: 1, stiffness: stiffness, ratio: dampingRatio);
+  SpringDescription get description => SpringDescription.withDampingRatio(
+      mass: 1, stiffness: stiffness, ratio: dampingRatio);
 
   /// A spring simulation from [from] to [to] with an initial [velocity].
   SpringSimulation simulate(double from, double to, [double velocity = 0]) =>
-      SpringSimulation(description, from, to, velocity, tolerance: const Tolerance(distance: 0.001, velocity: 0.01));
+      SpringSimulation(description, from, to, velocity,
+          tolerance: const Tolerance(distance: 0.001, velocity: 0.01));
 
   @override
   bool operator ==(Object other) =>
-      other is M3ESpring && other.dampingRatio == dampingRatio && other.stiffness == stiffness;
+      other is M3ESpring &&
+      other.dampingRatio == dampingRatio &&
+      other.stiffness == stiffness;
 
   @override
   int get hashCode => Object.hash(dampingRatio, stiffness);
@@ -38,7 +41,12 @@ class M3EMotion {
     required this.slowEffects,
   });
 
-  final M3ESpring defaultSpatial, fastSpatial, slowSpatial, defaultEffects, fastEffects, slowEffects;
+  final M3ESpring defaultSpatial,
+      fastSpatial,
+      slowSpatial,
+      defaultEffects,
+      fastEffects,
+      slowEffects;
 
   /// `MotionScheme.expressive()`: bouncy, the M3E default.
   static const expressive = M3EMotion(
@@ -73,10 +81,12 @@ class M3ETheme extends ThemeExtension<M3ETheme> {
   static const standard = M3ETheme(motion: M3EMotion.standard);
 
   /// The nearest M3ETheme, or the expressive default.
-  static M3ETheme of(BuildContext context) => Theme.of(context).extension<M3ETheme>() ?? expressive;
+  static M3ETheme of(BuildContext context) =>
+      Theme.of(context).extension<M3ETheme>() ?? expressive;
 
   @override
-  M3ETheme copyWith({M3EMotion? motion}) => M3ETheme(motion: motion ?? this.motion);
+  M3ETheme copyWith({M3EMotion? motion}) =>
+      M3ETheme(motion: motion ?? this.motion);
 
   @override
   M3ETheme lerp(M3ETheme? other, double t) => t < 0.5 ? this : (other ?? this);

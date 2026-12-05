@@ -47,7 +47,8 @@ class M3ELoadingIndicator extends StatefulWidget {
   State<M3ELoadingIndicator> createState() => _M3ELoadingIndicatorState();
 }
 
-class _M3ELoadingIndicatorState extends State<M3ELoadingIndicator> with SingleTickerProviderStateMixin {
+class _M3ELoadingIndicatorState extends State<M3ELoadingIndicator>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   bool _reduceMotion = false;
 
@@ -56,7 +57,8 @@ class _M3ELoadingIndicatorState extends State<M3ELoadingIndicator> with SingleTi
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController.unbounded(vsync: this, value: widget.progress ?? 0);
+    _controller =
+        AnimationController.unbounded(vsync: this, value: widget.progress ?? 0);
   }
 
   @override
@@ -87,7 +89,11 @@ class _M3ELoadingIndicatorState extends State<M3ELoadingIndicator> with SingleTi
       _controller.value = progress;
     } else {
       _controller.animateWith(SpringSimulation(
-          SpringDescription.withDampingRatio(mass: 1, stiffness: 1600, ratio: 1), _controller.value, progress, 0,
+          SpringDescription.withDampingRatio(
+              mass: 1, stiffness: 1600, ratio: 1),
+          _controller.value,
+          progress,
+          0,
           tolerance: const Tolerance(distance: 0.001, velocity: 0.01)));
     }
   }
@@ -101,12 +107,17 @@ class _M3ELoadingIndicatorState extends State<M3ELoadingIndicator> with SingleTi
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = widget.color ?? (widget.contained ? scheme.onPrimaryContainer : scheme.primary);
-    final container = widget.containerColor ?? (widget.contained ? scheme.primaryContainer : Colors.transparent);
-    final seq = _LoadingSequence.get(widget.shapes, determinate: !_indeterminate);
+    final color = widget.color ??
+        (widget.contained ? scheme.onPrimaryContainer : scheme.primary);
+    final container = widget.containerColor ??
+        (widget.contained ? scheme.primaryContainer : Colors.transparent);
+    final seq =
+        _LoadingSequence.get(widget.shapes, determinate: !_indeterminate);
     return Semantics(
       label: 'Loading',
-      value: widget.progress == null ? null : '${(widget.progress!.clamp(0, 1) * 100).round()}%',
+      value: widget.progress == null
+          ? null
+          : '${(widget.progress!.clamp(0, 1) * 100).round()}%',
       child: RepaintBoundary(
         child: CustomPaint(
           size: Size.square(widget.size),
@@ -136,15 +147,22 @@ class _LoadingSequence {
   final double scale;
 
   static const _indeterminateShapes = [
-    M3EShape.softBurst, M3EShape.cookie9Sided, M3EShape.pentagon, M3EShape.pill,
-    M3EShape.sunny, M3EShape.cookie4Sided, M3EShape.oval,
+    M3EShape.softBurst,
+    M3EShape.cookie9Sided,
+    M3EShape.pentagon,
+    M3EShape.pill,
+    M3EShape.sunny,
+    M3EShape.cookie4Sided,
+    M3EShape.oval,
   ];
   static const containerSize = 48.0;
   static const indicatorSize = 38.0;
   static final _cache = <String, _LoadingSequence>{};
 
-  static _LoadingSequence get(List<M3EShape>? shapes, {required bool determinate}) {
-    final key = '${determinate ? 'd' : 'i'}:${shapes?.map((s) => s.index).join(',') ?? ''}';
+  static _LoadingSequence get(List<M3EShape>? shapes,
+      {required bool determinate}) {
+    final key =
+        '${determinate ? 'd' : 'i'}:${shapes?.map((s) => s.index).join(',') ?? ''}';
     return _cache[key] ??= _build(shapes, determinate);
   }
 
@@ -153,14 +171,18 @@ class _LoadingSequence {
     if (shapes != null && shapes.length >= 2) {
       polygons = [for (final s in shapes) s.polygon];
     } else if (determinate) {
-      polygons = [M3EShape.circle.polygon.rotated(360 / 20), M3EShape.softBurst.polygon];
+      polygons = [
+        M3EShape.circle.polygon.rotated(360 / 20),
+        M3EShape.softBurst.polygon
+      ];
     } else {
       polygons = [for (final s in _indeterminateShapes) s.polygon];
     }
     final morphs = <Morph>[];
     for (var i = 0; i < polygons.length; i++) {
       if (i + 1 < polygons.length) {
-        morphs.add(Morph(polygons[i].normalized(), polygons[i + 1].normalized()));
+        morphs
+            .add(Morph(polygons[i].normalized(), polygons[i + 1].normalized()));
       } else if (!determinate) {
         morphs.add(Morph(polygons[i].normalized(), polygons[0].normalized()));
       }
@@ -169,7 +191,10 @@ class _LoadingSequence {
     for (final p in polygons) {
       final b = p.calculateBounds();
       final mb = _maxBounds(p);
-      scale = math.min(scale, math.max((b[2] - b[0]) / (mb[2] - mb[0]), (b[3] - b[1]) / (mb[3] - mb[1])));
+      scale = math.min(
+          scale,
+          math.max((b[2] - b[0]) / (mb[2] - mb[0]),
+              (b[3] - b[1]) / (mb[3] - mb[1])));
     }
     return _LoadingSequence(morphs, scale * indicatorSize / containerSize);
   }
@@ -177,7 +202,8 @@ class _LoadingSequence {
   static List<double> _maxBounds(RoundedPolygon p) {
     var maxDist = 0.0;
     for (final c in p.cubics) {
-      final a = M3EPoint(c.anchor0X - p.centerX, c.anchor0Y - p.centerY).distanceSquared;
+      final a = M3EPoint(c.anchor0X - p.centerX, c.anchor0Y - p.centerY)
+          .distanceSquared;
       final m = c.pointOnCurve(0.5);
       final d = M3EPoint(m.x - p.centerX, m.y - p.centerY).distanceSquared;
       maxDist = math.max(maxDist, math.max(a, d));
@@ -189,13 +215,19 @@ class _LoadingSequence {
 
 /// Compose's morph spring (ζ=0.6, k=200), settled when within 0.1.
 final SpringSimulation _morphSpring = SpringSimulation(
-    SpringDescription.withDampingRatio(mass: 1, stiffness: 200, ratio: 0.6), 0, 1, 0);
+    SpringDescription.withDampingRatio(mass: 1, stiffness: 200, ratio: 0.6),
+    0,
+    1,
+    0);
 const _globalRotation = 4.666;
 const _morphInterval = 0.650;
 final double _morphDuration = () {
   var t = 0.0;
   while (t < 5) {
-    if ((1 - _morphSpring.x(t)).abs() * 10 < 1 && _morphSpring.dx(t).abs() < 1) return t;
+    if ((1 - _morphSpring.x(t)).abs() * 10 < 1 &&
+        _morphSpring.dx(t).abs() < 1) {
+      return t;
+    }
     t += 1 / 240;
   }
   return t;
@@ -218,7 +250,8 @@ class _LoadingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (container.a > 0) {
-      canvas.drawCircle(size.center(Offset.zero), size.shortestSide / 2, _fill..color = container);
+      canvas.drawCircle(size.center(Offset.zero), size.shortestSide / 2,
+          _fill..color = container);
     }
     final int index;
     final double progress;
@@ -268,6 +301,9 @@ class _LoadingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LoadingPainter old) =>
-      old.seq != seq || old.color != color || old.container != container ||
-      old.indeterminate != indeterminate || old.reduceMotion != reduceMotion;
+      old.seq != seq ||
+      old.color != color ||
+      old.container != container ||
+      old.indeterminate != indeterminate ||
+      old.reduceMotion != reduceMotion;
 }

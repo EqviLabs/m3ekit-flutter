@@ -1,5 +1,5 @@
 name: m3ekit
-description: Material 3 Expressive for Flutter. The 35 M3E shapes with spring morphing, the loading indicator, wavy progress, expressive buttons, button groups, split button and FAB menu. Pure Dart, all platforms.
+description: Material 3 Expressive for Flutter. 35 M3E shapes with spring morphing, loading indicator, wavy progress, expressive buttons, split button and FAB menu.
 version: 0.1.0
 homepage: https://m3ekit.eqvilabs.com
 repository: https://github.com/EqviLabs/m3ekit-flutter
