@@ -4,10 +4,9 @@
 wavy progress, and the expressive buttons, all in pure Dart. Runs everywhere Flutter runs: Android, iOS, web,
 macOS, **Windows** and Linux. No platform channels, no native code, no dependencies besides Flutter.
 
-![M3EKit](https://raw.githubusercontent.com/m3ekit/m3ekit-flutter/main/.github/assets/hero.png)
+[Flutter documentation](https://m3ekit.eqvilabs.com/docs/flutter) · [Component library](https://m3ekit.eqvilabs.com/components) · [SwiftUI package](https://github.com/EqviLabs/m3ekit-swift)
 
-> **M3EKit** also ships for [SwiftUI](https://github.com/EqviLabs/m3ekit-swift) and
-> [React Native](https://github.com/m3ekit/react-native-m3ekit). See the [M3EKit docs](https://m3ekit.eqvilabs.com).
+![M3EKit Flutter gallery](https://raw.githubusercontent.com/EqviLabs/m3ekit-flutter/main/.github/assets/hero.png)
 
 ## Install
 
