@@ -1,0 +1,10 @@
+# Published package excludes (pub uses this instead of .gitignore when present)
+.DS_Store
+.dart_tool/
+build/
+pubspec.lock
+.flutter-plugins
+.flutter-plugins-dependencies
+# Local gallery
+/example/
+.github/

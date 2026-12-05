@@ -1,0 +1,18 @@
+m3ekit for Flutter
+Copyright (c) 2026 EqviLabs (https://eqvilabs.com)
+Licensed under the MIT License (see LICENSE).
+
+This product includes software ported from the following projects. The ported
+files keep their original license headers.
+
+------------------------------------------------------------------------------
+AndroidX graphics-shapes (RoundedPolygon, Morph and related shape math) and
+the Material Shapes definitions from androidx.compose.material3
+https://github.com/androidx/androidx/tree/androidx-main/graphics/graphics-shapes
+
+Copyright The Android Open Source Project
+Licensed under the Apache License, Version 2.0
+https://www.apache.org/licenses/LICENSE-2.0
+------------------------------------------------------------------------------
+
+Seed color schemes use Flutter's built-in Material Color Utilities.
