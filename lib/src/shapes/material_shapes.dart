@@ -11,40 +11,109 @@ import 'rounded_polygon.dart';
 
 /// The 35 Material 3 Expressive shapes.
 enum M3EShape {
+  /// The M3E "circle" shape.
   circle,
+
+  /// The M3E "square" shape.
   square,
+
+  /// The M3E "slanted" shape.
   slanted,
+
+  /// The M3E "arch" shape.
   arch,
+
+  /// The M3E "fan" shape.
   fan,
+
+  /// The M3E "arrow" shape.
   arrow,
+
+  /// The M3E "semicircle" shape.
   semiCircle,
+
+  /// The M3E "oval" shape.
   oval,
+
+  /// The M3E "pill" shape.
   pill,
+
+  /// The M3E "triangle" shape.
   triangle,
+
+  /// The M3E "diamond" shape.
   diamond,
+
+  /// The M3E "clam shell" shape.
   clamShell,
+
+  /// The M3E "pentagon" shape.
   pentagon,
+
+  /// The M3E "gem" shape.
   gem,
+
+  /// The M3E "sunny" shape.
   sunny,
+
+  /// The M3E "very sunny" shape.
   verySunny,
+
+  /// The M3E "4-sided cookie" shape.
   cookie4Sided,
+
+  /// The M3E "6-sided cookie" shape.
   cookie6Sided,
+
+  /// The M3E "7-sided cookie" shape.
   cookie7Sided,
+
+  /// The M3E "9-sided cookie" shape.
   cookie9Sided,
+
+  /// The M3E "12-sided cookie" shape.
   cookie12Sided,
+
+  /// The M3E "ghostish" shape.
   ghostish,
+
+  /// The M3E "4-leaf clover" shape.
   clover4Leaf,
+
+  /// The M3E "8-leaf clover" shape.
   clover8Leaf,
+
+  /// The M3E "burst" shape.
   burst,
+
+  /// The M3E "soft burst" shape.
   softBurst,
+
+  /// The M3E "boom" shape.
   boom,
+
+  /// The M3E "soft boom" shape.
   softBoom,
+
+  /// The M3E "flower" shape.
   flower,
+
+  /// The M3E "puffy" shape.
   puffy,
+
+  /// The M3E "puffy diamond" shape.
   puffyDiamond,
+
+  /// The M3E "pixel circle" shape.
   pixelCircle,
+
+  /// The M3E "pixel triangle" shape.
   pixelTriangle,
+
+  /// The M3E "bun" shape.
   bun,
+
+  /// The M3E "heart" shape.
   heart;
 
   /// The shape normalized into the unit square. Built once, then cached.
@@ -56,6 +125,7 @@ abstract final class MaterialShapes {
   static final _polygons = <M3EShape, RoundedPolygon>{};
   static final _morphs = <(M3EShape, M3EShape), Morph>{};
 
+  /// The normalized polygon for [shape], built once and cached.
   static RoundedPolygon polygon(M3EShape shape) =>
       _polygons[shape] ??= _build(shape).normalized();
 
@@ -348,8 +418,10 @@ ui.Path polygonPath(RoundedPolygon polygon, Size size, [ui.Path? into]) {
 
 /// Clips a child to an M3E shape: `ClipPath(clipper: M3EShapeClipper(M3EShape.cookie9Sided), child: ...)`.
 class M3EShapeClipper extends CustomClipper<ui.Path> {
+  /// Creates a clipper for [shape].
   const M3EShapeClipper(this.shape);
 
+  /// The shape to clip to.
   final M3EShape shape;
 
   @override

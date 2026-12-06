@@ -23,6 +23,7 @@ import '../shapes/rounded_polygon.dart';
 /// [RepaintBoundary]; morphs are matched once and cached. Determinate indicators only repaint
 /// while their progress animates.
 class M3ELoadingIndicator extends StatefulWidget {
+  /// Creates a loading indicator.
   const M3ELoadingIndicator({
     super.key,
     this.progress,
@@ -35,9 +36,17 @@ class M3ELoadingIndicator extends StatefulWidget {
 
   /// 0..1 for determinate, null for indeterminate.
   final double? progress;
+
+  /// Draws the shape inside a filled circle ([containerColor]).
   final bool contained;
+
+  /// Shape color. Defaults to `colorScheme.primary` (`onPrimaryContainer` when [contained]).
   final Color? color;
+
+  /// Circle color when [contained]. Defaults to `colorScheme.primaryContainer`.
   final Color? containerColor;
+
+  /// Width and height in logical pixels. Defaults to 48.
   final double size;
 
   /// Shapes to morph through (at least 2). Defaults follow the M3E spec.

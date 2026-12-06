@@ -4,9 +4,32 @@ import 'package:flutter/material.dart';
 
 import '../theme/m3e_theme.dart';
 
-enum M3EButtonVariant { filled, tonal, elevated, outlined, text }
+/// Color style of an [M3EButton].
+enum M3EButtonVariant {
+  /// Primary container: the highest emphasis.
+  filled,
 
-enum M3EButtonShape { round, square }
+  /// Secondary container: medium emphasis.
+  tonal,
+
+  /// Low surface with a shadow.
+  elevated,
+
+  /// Transparent with an outline.
+  outlined,
+
+  /// Transparent with no outline: the lowest emphasis.
+  text,
+}
+
+/// Resting corner shape of an [M3EButton].
+enum M3EButtonShape {
+  /// Fully rounded (pill) corners.
+  round,
+
+  /// Small rounded corners; see [M3EButtonSize.squareRadius].
+  square,
+}
 
 /// Animates a double toward [target] with an M3 spring. Rebuilds [builder] only while moving.
 class _Spring extends StatefulWidget {
@@ -79,6 +102,7 @@ class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
 /// M3EButton.toggle(label: 'Bold', icon: Icons.format_bold, checked: bold, onCheckedChange: (v) => ...)
 /// ```
 class M3EButton extends StatefulWidget {
+  /// Creates a push button. Pass [onPressed] = null to disable it.
   const M3EButton({
     super.key,
     this.label,
@@ -94,6 +118,7 @@ class M3EButton extends StatefulWidget {
   })  : checked = null,
         onCheckedChange = null;
 
+  /// Creates a toggle button that shows [checked] and reports taps through [onCheckedChange].
   const M3EButton.toggle({
     super.key,
     this.label,
@@ -109,19 +134,40 @@ class M3EButton extends StatefulWidget {
     this.contentColor,
   }) : onPressed = null;
 
+  /// Text shown in the button. Null for an icon-only button.
   final String? label;
+
+  /// Icon shown before the [label].
   final IconData? icon;
+
+  /// Icon shown after the [label].
   final IconData? trailingIcon;
+
+  /// Height, padding, icon and text size. Defaults to [M3EButtonSize.small].
   final M3EButtonSize size;
+
+  /// Color style. Defaults to [M3EButtonVariant.filled].
   final M3EButtonVariant variant;
+
+  /// Resting corner shape. Defaults to [M3EButtonShape.round].
   final M3EButtonShape shape;
+
+  /// Called on tap. Null disables a push button.
   final VoidCallback? onPressed;
+
+  /// Toggle state. Null for a push button.
   final bool? checked;
+
+  /// Called with the new state when a toggle button is tapped. Null disables it.
   final ValueChanged<bool>? onCheckedChange;
+
+  /// Stretches the button to the full available width.
   final bool fillWidth;
 
   /// Overrides for the token colors.
   final Color? containerColor;
+
+  /// Overrides the label and icon color.
   final Color? contentColor;
 
   bool get _enabled =>
@@ -226,14 +272,20 @@ class _M3EButtonState extends State<M3EButton> {
 /// One item in an [M3EButtonGroup].
 @immutable
 class M3EButtonGroupItem {
+  /// Creates a group item with a [label], an [icon], or both.
   const M3EButtonGroupItem({this.label, this.icon});
+
+  /// Text shown in the item.
   final String? label;
+
+  /// Icon shown before the [label].
   final IconData? icon;
 }
 
 /// Connected button group (segmented selection) with M3E shape morphing: the selected item
 /// becomes fully round, the others keep small inner corners.
 class M3EButtonGroup extends StatelessWidget {
+  /// Creates a connected button group.
   const M3EButtonGroup({
     super.key,
     required this.items,
@@ -244,11 +296,22 @@ class M3EButtonGroup extends StatelessWidget {
     this.variant = M3EButtonVariant.filled,
   });
 
+  /// The items, in order.
   final List<M3EButtonGroupItem> items;
+
+  /// Indexes of the selected items.
   final Set<int> selected;
+
+  /// Called with the new set of selected indexes when an item is tapped.
   final ValueChanged<Set<int>> onSelectionChanged;
+
+  /// Lets more than one item be selected. Defaults to single selection.
   final bool multiSelect;
+
+  /// Size of every item.
   final M3EButtonSize size;
+
+  /// Color style of every item.
   final M3EButtonVariant variant;
 
   @override
@@ -324,6 +387,7 @@ extension on Set<int> {
 /// Material 3 Expressive split button: a primary action plus a menu trigger that turns round and
 /// flips its chevron while the menu is open.
 class M3ESplitButton extends StatefulWidget {
+  /// Creates a split button.
   const M3ESplitButton({
     super.key,
     required this.label,
@@ -334,13 +398,22 @@ class M3ESplitButton extends StatefulWidget {
     this.variant = M3EButtonVariant.filled,
   });
 
+  /// Text of the primary action.
   final String label;
+
+  /// Icon shown before the [label].
   final IconData? icon;
+
+  /// Called when the primary action is tapped.
   final VoidCallback onPressed;
 
   /// Typically [MenuItemButton]s.
   final List<Widget> menuItems;
+
+  /// Size of both segments.
   final M3EButtonSize size;
+
+  /// Color style of both segments.
   final M3EButtonVariant variant;
 
   @override
@@ -432,16 +505,24 @@ class _M3ESplitButtonState extends State<M3ESplitButton> {
 /// One action in an [M3EFabMenu].
 @immutable
 class M3EFabMenuItem {
+  /// Creates a FAB menu action.
   const M3EFabMenuItem(
       {required this.label, this.icon, required this.onPressed});
+
+  /// Text shown in the item.
   final String label;
+
+  /// Icon shown before the [label].
   final IconData? icon;
+
+  /// Called when the item is tapped. The menu closes first.
   final VoidCallback onPressed;
 }
 
 /// Material 3 Expressive FAB menu: the FAB morphs into a round close button and the items spring
 /// out above it with a stagger. Place it with `Scaffold.floatingActionButton`.
 class M3EFabMenu extends StatefulWidget {
+  /// Creates a FAB menu.
   const M3EFabMenu(
       {super.key,
       required this.items,
@@ -449,11 +530,16 @@ class M3EFabMenu extends StatefulWidget {
       this.expanded,
       this.onExpandedChange});
 
+  /// The actions, listed bottom-up from the FAB.
   final List<M3EFabMenuItem> items;
+
+  /// Icon of the closed FAB. It rotates 45 degrees when open.
   final IconData icon;
 
   /// Controlled open state (optional).
   final bool? expanded;
+
+  /// Called with the new open state when the FAB or an item is tapped.
   final ValueChanged<bool>? onExpandedChange;
 
   @override

@@ -6,4 +6,5 @@ pubspec.lock
 .flutter-plugins
 .flutter-plugins-dependencies
 # Local gallery
-/example/
+/example/*
+!/example/m3ekit_example.dart

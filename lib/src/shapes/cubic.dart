@@ -7,26 +7,46 @@ import 'geometry.dart';
 
 /// A cubic bezier curve: two anchors and two control points, stored as 8 doubles.
 class Cubic {
+  /// Creates a cubic from anchor 0, control 0, control 1 and anchor 1 coordinates.
   Cubic(double a0x, double a0y, double c0x, double c0y, double c1x, double c1y,
       double a1x, double a1y)
       : points = Float64List.fromList([a0x, a0y, c0x, c0y, c1x, c1y, a1x, a1y]);
 
+  /// Creates a cubic from 8 values: `[a0x, a0y, c0x, c0y, c1x, c1y, a1x, a1y]`.
   Cubic.fromList(this.points) : assert(points.length == 8);
 
+  /// Creates a cubic from four points.
   Cubic.fromPoints(M3EPoint a0, M3EPoint c0, M3EPoint c1, M3EPoint a1)
       : this(a0.x, a0.y, c0.x, c0.y, c1.x, c1.y, a1.x, a1.y);
 
+  /// The 8 coordinates: anchor 0, control 0, control 1, anchor 1.
   final Float64List points;
 
+  /// X of the start point.
   double get anchor0X => points[0];
+
+  /// Y of the start point.
   double get anchor0Y => points[1];
+
+  /// X of the first control point.
   double get control0X => points[2];
+
+  /// Y of the first control point.
   double get control0Y => points[3];
+
+  /// X of the second control point.
   double get control1X => points[4];
+
+  /// Y of the second control point.
   double get control1Y => points[5];
+
+  /// X of the end point.
   double get anchor1X => points[6];
+
+  /// Y of the end point.
   double get anchor1Y => points[7];
 
+  /// The point on the curve at [t] (0..1).
   M3EPoint pointOnCurve(double t) {
     final u = 1 - t;
     return M3EPoint(
@@ -41,10 +61,12 @@ class Cubic {
     );
   }
 
+  /// True when the start and end points are (almost) the same.
   bool zeroLength() =>
       (anchor0X - anchor1X).abs() < distanceEpsilon &&
       (anchor0Y - anchor1Y).abs() < distanceEpsilon;
 
+  /// True when the turn from this cubic to [next] is convex.
   bool convexTo(Cubic next) => convex(M3EPoint(anchor0X, anchor0Y),
       M3EPoint(anchor1X, anchor1Y), M3EPoint(next.anchor1X, next.anchor1Y));
 
@@ -103,6 +125,7 @@ class Cubic {
     return [minX, minY, maxX, maxY];
   }
 
+  /// Splits the curve at [t] (0..1) into two cubics.
   (Cubic, Cubic) split(double t) {
     final u = 1 - t;
     final p = pointOnCurve(t);
@@ -130,9 +153,11 @@ class Cubic {
     );
   }
 
+  /// The same curve, drawn from end to start.
   Cubic reverse() => Cubic(anchor1X, anchor1Y, control1X, control1Y, control0X,
       control0Y, anchor0X, anchor0Y);
 
+  /// This cubic with every point mapped through [f].
   Cubic transformed(PointTransformer f) {
     final out = Float64List(8);
     for (var i = 0; i < 8; i += 2) {
@@ -143,9 +168,11 @@ class Cubic {
     return Cubic.fromList(out);
   }
 
+  /// This cubic with its end point moved to ([x], [y]).
   Cubic withEnd(double x, double y) => Cubic(
       anchor0X, anchor0Y, control0X, control0Y, control1X, control1Y, x, y);
 
+  /// Linear interpolation between [c1] and [c2] at [progress] (0..1).
   static Cubic lerp(Cubic c1, Cubic c2, double progress) {
     final out = Float64List(8);
     for (var i = 0; i < 8; i++) {
@@ -154,6 +181,7 @@ class Cubic {
     return Cubic.fromList(out);
   }
 
+  /// A straight line from ([x0], [y0]) to ([x1], [y1]).
   static Cubic straightLine(double x0, double y0, double x1, double y1) =>
       Cubic(
         x0,
@@ -166,6 +194,7 @@ class Cubic {
         y1,
       );
 
+  /// A circular arc around ([centerX], [centerY]) from ([x0], [y0]) to ([x1], [y1]).
   static Cubic circularArc(double centerX, double centerY, double x0, double y0,
       double x1, double y1) {
     final p0d = directionVector(x0 - centerX, y0 - centerY);
@@ -185,6 +214,7 @@ class Cubic {
         x1 - rotatedP1.x * k, y1 - rotatedP1.y * k, x1, y1);
   }
 
+  /// A zero-length cubic at ([x0], [y0]).
   static Cubic empty(double x0, double y0) =>
       Cubic(x0, y0, x0, y0, x0, y0, x0, y0);
 }
@@ -193,17 +223,27 @@ class Cubic {
 class Feature {
   Feature._(this.cubics, {required this.isCorner, this.convex = false});
 
+  /// Creates an edge feature.
   factory Feature.edge(List<Cubic> cubics) =>
       Feature._(cubics, isCorner: false);
+
+  /// Creates a corner feature.
   factory Feature.corner(List<Cubic> cubics, {bool convex = true}) =>
       Feature._(cubics, isCorner: true, convex: convex);
 
+  /// The curves that make up this feature.
   final List<Cubic> cubics;
+
+  /// True for a corner, false for an edge.
   final bool isCorner;
+
+  /// True when the corner is convex.
   final bool convex;
 
+  /// True for an edge.
   bool get isEdge => !isCorner;
 
+  /// This feature with every point mapped through [f].
   Feature transformed(PointTransformer f) =>
       Feature._(cubics.map((c) => c.transformed(f)).toList(growable: false),
           isCorner: isCorner, convex: convex);

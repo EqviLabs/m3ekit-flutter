@@ -6,11 +6,16 @@ import 'package:flutter/physics.dart';
 /// A physics spring matching Compose `spring(dampingRatio, stiffness)` (mass = 1).
 @immutable
 class M3ESpring {
+  /// Creates a spring with a [dampingRatio] and a [stiffness].
   const M3ESpring(this.dampingRatio, this.stiffness);
 
+  /// 1 is critically damped (no overshoot); lower values bounce.
   final double dampingRatio;
+
+  /// Higher values move faster.
   final double stiffness;
 
+  /// The Flutter [SpringDescription] for this spring.
   SpringDescription get description => SpringDescription.withDampingRatio(
       mass: 1, stiffness: stiffness, ratio: dampingRatio);
 
@@ -32,6 +37,7 @@ class M3ESpring {
 /// M3 motion scheme. Spatial springs move things and may overshoot; effects springs animate color/opacity.
 @immutable
 class M3EMotion {
+  /// Creates a motion scheme from six springs.
   const M3EMotion({
     required this.defaultSpatial,
     required this.fastSpatial,
@@ -41,12 +47,23 @@ class M3EMotion {
     required this.slowEffects,
   });
 
-  final M3ESpring defaultSpatial,
-      fastSpatial,
-      slowSpatial,
-      defaultEffects,
-      fastEffects,
-      slowEffects;
+  /// Spring for most movement: position, size and shape morphs.
+  final M3ESpring defaultSpatial;
+
+  /// Spring for small, quick movement such as button presses.
+  final M3ESpring fastSpatial;
+
+  /// Spring for large movement such as full-screen transitions.
+  final M3ESpring slowSpatial;
+
+  /// Spring for color and opacity changes (no overshoot).
+  final M3ESpring defaultEffects;
+
+  /// Spring for quick color and opacity changes.
+  final M3ESpring fastEffects;
+
+  /// Spring for slow color and opacity changes.
+  final M3ESpring slowEffects;
 
   /// `MotionScheme.expressive()`: bouncy, the M3E default.
   static const expressive = M3EMotion(
@@ -73,11 +90,16 @@ class M3EMotion {
 /// Add it with `ThemeData(extensions: [M3ETheme.expressive])`, or build everything with [m3eTheme].
 @immutable
 class M3ETheme extends ThemeExtension<M3ETheme> {
+  /// Creates the extension with a [motion] scheme.
   const M3ETheme({this.motion = M3EMotion.expressive});
 
+  /// The springs the M3E components use.
   final M3EMotion motion;
 
+  /// The expressive (bouncy) motion scheme.
   static const expressive = M3ETheme();
+
+  /// The standard (calmer) motion scheme.
   static const standard = M3ETheme(motion: M3EMotion.standard);
 
   /// The nearest M3ETheme, or the expressive default.
@@ -121,17 +143,33 @@ ThemeData m3eTheme({
 
 /// Material 3 Expressive button sizes (container heights 32 / 40 / 56 / 96 / 136).
 enum M3EButtonSize {
+  /// 32 dp tall.
   extraSmall(32, 12, 20, 12),
+
+  /// 40 dp tall.
   small(40, 16, 20, 14),
+
+  /// 56 dp tall.
   medium(56, 24, 24, 16),
+
+  /// 96 dp tall.
   large(96, 48, 32, 24),
+
+  /// 136 dp tall.
   extraLarge(136, 64, 40, 32);
 
   const M3EButtonSize(this.height, this.padding, this.iconSize, this.fontSize);
 
+  /// Container height in logical pixels.
   final double height;
+
+  /// Horizontal padding in logical pixels.
   final double padding;
+
+  /// Icon size in logical pixels.
   final double iconSize;
+
+  /// Label font size in logical pixels.
   final double fontSize;
 
   /// Corner radius of the square shape at this size.

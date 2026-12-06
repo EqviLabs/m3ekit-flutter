@@ -14,6 +14,7 @@ import '../theme/m3e_theme.dart';
 /// compositing transform over a cached [RepaintBoundary], so a spinning shape costs no repaints at all.
 /// Animations stop automatically when the route is hidden ([TickerMode]).
 class M3EMaterialShape extends StatefulWidget {
+  /// Creates a shape widget that shows [shape].
   const M3EMaterialShape(
     this.shape, {
     super.key,
@@ -24,6 +25,7 @@ class M3EMaterialShape extends StatefulWidget {
     this.spring,
   });
 
+  /// The shape to show. Changing it starts a spring morph.
   final M3EShape shape;
 
   /// Fill color. Defaults to `colorScheme.primary`.

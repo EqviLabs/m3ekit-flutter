@@ -10,11 +10,19 @@ class RoundedPolygon {
   RoundedPolygon._(this.features, this.center)
       : cubics = _buildCubics(features, center);
 
+  /// The edges and corners of the outline.
   final List<Feature> features;
+
+  /// The center point.
   final M3EPoint center;
+
+  /// The outline as a closed list of cubics.
   final List<Cubic> cubics;
 
+  /// X of the center.
   double get centerX => center.x;
+
+  /// Y of the center.
   double get centerY => center.y;
 
   static List<Cubic> _buildCubics(List<Feature> features, M3EPoint center) {
@@ -56,6 +64,7 @@ class RoundedPolygon {
     return out;
   }
 
+  /// This polygon with every point mapped through [f].
   RoundedPolygon transformed(PointTransformer f) => RoundedPolygon._(
       features.map((e) => e.transformed(f)).toList(growable: false),
       center.transformed(f));
@@ -67,6 +76,7 @@ class RoundedPolygon {
     return transformed((x, y) => M3EPoint(x * c - y * s, x * s + y * c));
   }
 
+  /// This polygon scaled by [sx] and [sy].
   RoundedPolygon scaled(double sx, double sy) =>
       transformed((x, y) => M3EPoint(x * sx, y * sy));
 
@@ -82,6 +92,7 @@ class RoundedPolygon {
         (x, y) => M3EPoint((x + offsetX) / side, (y + offsetY) / side));
   }
 
+  /// Bounds as `[left, top, right, bottom]`. [approximate] is faster but may be slightly larger.
   List<double> calculateBounds({bool approximate = true}) {
     var minX = double.maxFinite, minY = double.maxFinite;
     var maxX = double.minPositive, maxY = double.minPositive;
@@ -97,6 +108,7 @@ class RoundedPolygon {
 
   // MARK: factories
 
+  /// A regular polygon with [numVertices] vertices on a circle of [radius].
   factory RoundedPolygon.regular(int numVertices,
       {double radius = 1,
       double centerX = 0,
@@ -111,8 +123,10 @@ class RoundedPolygon {
         centerY: centerY);
   }
 
+  /// Marks a center that is computed from the vertices.
   static const double unsetCenter = -double.maxFinite;
 
+  /// A polygon from a flat `[x0, y0, x1, y1, ...]` list of [vertices].
   factory RoundedPolygon.fromVertices(List<double> vertices,
       {CornerRounding rounding = CornerRounding.unrounded,
       List<CornerRounding>? perVertexRounding,
@@ -212,6 +226,7 @@ class RoundedPolygon {
     return result;
   }
 
+  /// A circle approximated with [numVertices] rounded vertices.
   factory RoundedPolygon.circle(
       {int numVertices = 8,
       double radius = 1,
@@ -226,6 +241,7 @@ class RoundedPolygon {
         rounding: CornerRounding(radius: radius));
   }
 
+  /// A rectangle of [width] x [height] with optional rounded corners.
   factory RoundedPolygon.rectangle(
       {double width = 2,
       double height = 2,
@@ -243,6 +259,7 @@ class RoundedPolygon {
         centerY: centerY);
   }
 
+  /// A star with [numVerticesPerRadius] outer points and the same number of inner points.
   factory RoundedPolygon.star(int numVerticesPerRadius,
       {double radius = 1,
       double innerRadius = 0.5,

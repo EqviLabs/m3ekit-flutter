@@ -10,12 +10,17 @@ import 'rounded_polygon.dart';
 /// Interpolates between two [RoundedPolygon]s. Both ends have the same number of cubics,
 /// so `asCubics(t)` is a plain linear interpolation of matched curve pairs.
 class Morph {
+  /// Creates a morph from [start] to [end]. Matching runs once, here.
   Morph(this.start, this.end) : _match = _matchPolygons(start, end);
 
+  /// The shape at progress 0.
   final RoundedPolygon start;
+
+  /// The shape at progress 1.
   final RoundedPolygon end;
   final List<(Cubic, Cubic)> _match;
 
+  /// The outline at [progress] (0 = [start], 1 = [end]).
   List<Cubic> asCubics(double progress) {
     final out = <Cubic>[];
     Cubic? first;

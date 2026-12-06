@@ -14,6 +14,7 @@ import 'package:flutter/scheduler.dart';
 /// M3ELinearWavyProgressIndicator(progress: 0.6, flat: true)
 /// ```
 class M3ELinearWavyProgressIndicator extends StatelessWidget {
+  /// Creates a linear wavy progress indicator.
   const M3ELinearWavyProgressIndicator({
     super.key,
     this.progress,
@@ -31,7 +32,11 @@ class M3ELinearWavyProgressIndicator extends StatelessWidget {
 
   /// 0..1 for determinate, null for indeterminate.
   final double? progress;
+
+  /// Indicator color. Defaults to `colorScheme.primary`.
   final Color? color;
+
+  /// Track color. Defaults to `colorScheme.secondaryContainer`.
   final Color? trackColor;
 
   /// 0..1 wave height multiplier. Defaults to 1 (0 near 0% and 100%, like Compose).
@@ -42,10 +47,20 @@ class M3ELinearWavyProgressIndicator extends StatelessWidget {
 
   /// Logical pixels per second the wave travels. Defaults to one wavelength per second; 0 stops it.
   final double? waveSpeed;
+
+  /// Stroke width of the indicator in logical pixels.
   final double thickness;
+
+  /// Stroke width of the track in logical pixels.
   final double trackThickness;
+
+  /// Gap between the indicator and the track in logical pixels.
   final double gapSize;
+
+  /// Shows a dot at the end of the track (determinate only).
   final bool showStopIndicator;
+
+  /// Draws a straight line instead of a wave.
   final bool flat;
 
   @override
@@ -73,6 +88,7 @@ class M3ELinearWavyProgressIndicator extends StatelessWidget {
 
 /// Material 3 Expressive circular wavy progress indicator.
 class M3ECircularWavyProgressIndicator extends StatelessWidget {
+  /// Creates a circular wavy progress indicator.
   const M3ECircularWavyProgressIndicator({
     super.key,
     this.progress,
@@ -88,16 +104,37 @@ class M3ECircularWavyProgressIndicator extends StatelessWidget {
     this.flat = false,
   });
 
+  /// 0..1 for determinate, null for indeterminate.
   final double? progress;
+
+  /// Diameter in logical pixels. Defaults to 48.
   final double size;
+
+  /// Indicator color. Defaults to `colorScheme.primary`.
   final Color? color;
+
+  /// Track color. Defaults to `colorScheme.secondaryContainer`.
   final Color? trackColor;
+
+  /// 0..1 wave height multiplier. Defaults to 1.
   final double? amplitude;
+
+  /// Wavelength in logical pixels along the circle.
   final double? wavelength;
+
+  /// Logical pixels per second the wave travels; 0 stops it.
   final double? waveSpeed;
+
+  /// Stroke width of the indicator in logical pixels.
   final double thickness;
+
+  /// Stroke width of the track in logical pixels.
   final double trackThickness;
+
+  /// Gap between the indicator and the track in logical pixels.
   final double gapSize;
+
+  /// Draws a plain arc instead of a wave.
   final bool flat;
 
   @override
